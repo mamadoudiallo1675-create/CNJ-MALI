@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>CNJ-Mali</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* v3 sécurité. Concept : site institutionnel vert profond sur fond lumineux, bande tricolore malienne en signature. Vue publique + vue admin (#admin). Réservations d'événements avec paiement mobile money vérifié par l'administration. */
+:root{
+  --bg:#f6f9f1; --surface:#ffffff; --surface2:#eaf1df; --fg:#14231a; --muted:#52645a; --line:#d5e0c8;
+  --green:#0b5d3b; --green-ink:#ffffff; --gold:#f2b705; --red:#ce1126;
+  --ok:#1f7a45; --warn:#9a6700; --bad:#b4202e; --shadow:0 10px 30px rgba(11,60,35,.12); --scrim:rgba(8,24,16,.55);
+  --om:#ff7900; --moov:#0a6fd1; --wave:#12a9d6; --sama:#c2185b;
+  --font-d:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-b:'Public Sans','Segoe UI',system-ui,sans-serif;
+  --hero-glow:radial-gradient(ellipse at 50% 30%,#ffffff 0%,#f6f9f1 45%,#e3ecd2 100%);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1a13; --surface:#13251b; --surface2:#1a3125; --fg:#e8f1e6; --muted:#9db3a5; --line:#264033;
+  --green:#46c98a; --green-ink:#07210f; --gold:#f5c542; --red:#ff6b78;
+  --ok:#57d08b; --warn:#f2c14e; --bad:#ff7d88; --shadow:0 10px 30px rgba(0,0,0,.45); --scrim:rgba(0,0,0,.65);
+  --hero-glow:radial-gradient(ellipse at 50% 30%,#1b3527 0%,#0d1a13 70%);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1a13; --surface:#13251b; --surface2:#1a3125; --fg:#e8f1e6; --muted:#9db3a5; --line:#264033;
+  --green:#46c98a; --green-ink:#07210f; --gold:#f5c542; --red:#ff6b78;
+  --ok:#57d08b; --warn:#f2c14e; --bad:#ff7d88; --shadow:0 10px 30px rgba(0,0,0,.45); --scrim:rgba(0,0,0,.65);
+  --hero-glow:radial-gradient(ellipse at 50% 30%,#1b3527 0%,#0d1a13 70%);
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--font-b);margin:0;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-d);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.flag{height:6px;background:linear-gradient(90deg,#14a05a 0 33.3%,#f2b705 33.3% 66.6%,#ce1126 66.6%)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--green);color:var(--green-ink);padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:16px}
+.linkbtn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.warnx{color:var(--warn);font-weight:600}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-weight:800;font-size:1.2rem;text-decoration:none}
+.logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(#14a05a 0 33%,#f2b705 0 66%,#ce1126 0);display:grid;place-items:center;flex:none}
+.logo i{width:16px;height:16px;border-radius:50%;background:var(--bg)}
+nav.links{display:flex;gap:2px 6px;margin-left:auto;font-size:.92rem;font-weight:500;align-items:center}
+nav.links a{text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:8px}
+nav.links a:hover{color:var(--fg);background:var(--surface2)}
+nav.links a.active{color:var(--green);font-weight:600}
+nav.links a.adm{border:1px solid var(--line);color:var(--fg)}
+.iconbtn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;flex:none}
+.iconbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#burger{display:none}
+@media(max-width:900px){
+  #burger{display:inline-grid;margin-left:auto}
+  nav.links{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px max(16px,env(safe-area-inset-left,0px)) 16px;margin:0}
+  nav.links.open{display:flex}
+  nav.links a{padding:12px 10px}
+  nav.links a.adm{display:none}
+}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--green);background:var(--green);color:var(--green-ink);font:600 .95rem var(--font-b);padding:10px 18px;border-radius:8px;cursor:pointer;text-decoration:none;min-height:42px}
+.btn:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.sm{padding:5px 12px;font-size:.84rem;min-height:34px}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{padding-block:64px}
+.eyebrow{font:700 .76rem var(--font-b);letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:10px}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:12px}
+.lead{color:var(--muted);max-width:62ch}
+.hero{background:var(--hero-glow);padding-block:72px 56px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(2.3rem,6.2vw,4.4rem);font-weight:800;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero p.lead{margin-top:20px;font-size:1.1rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;margin-top:48px}
+.fact{border-top:3px solid var(--gold);padding-top:10px}
+.fact b{display:block;font:800 2.2rem var(--font-d);color:var(--green);font-variant-numeric:tabular-nums}
+.fact span{font-size:.88rem;color:var(--muted)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.card h3{font-size:1.15rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.95rem}
+.mission{display:flex;gap:14px}
+.mission svg{flex:none;width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:1.8}
+.alt{background:var(--surface2)}
+.inst{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:28px}
+.inst .card{border-top:4px solid var(--green)}
+.inst .when{font:700 .76rem var(--font-b);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:6px}
+.org{margin-top:32px;display:grid;justify-items:center}
+.node{width:min(560px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.node b{font:700 1.05rem var(--font-d)}
+.node small{display:block;color:var(--muted);font-size:.85rem}
+.node .n{font:800 2rem var(--font-d);color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.node.l1{border-color:var(--green);border-width:2px}
+.link{width:2px;height:22px;background:var(--line)}
+.cols{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ul.tick{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+ul.tick li{position:relative;padding-left:26px}
+ul.tick li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.tag{display:inline-block;font:600 .75rem var(--font-b);padding:2px 10px;border-radius:99px;background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
+.list{display:grid;gap:12px}
+.news .meta{font-size:.8rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
+.date{flex:none;width:58px;text-align:center;border:1.5px solid var(--green);border-radius:8px;overflow:hidden;background:var(--surface);align-self:flex-start}
+.date b{display:block;font:800 1.4rem var(--font-d);padding-top:4px;font-variant-numeric:tabular-nums}
+.date span{display:block;background:var(--green);color:var(--green-ink);font:700 .7rem var(--font-b);letter-spacing:.08em;text-transform:uppercase;padding:2px 0}
+.events{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:28px}
+.evc{display:flex;gap:16px;flex-direction:row}
+.evc .body{display:grid;gap:8px;min-width:0;flex:1;align-content:start}
+.evc h3{margin:0}
+.facts-line{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.price{font:800 1.2rem var(--font-d);color:var(--green);font-variant-numeric:tabular-nums}
+.avail{font-size:.84rem;font-weight:600}
+.avail.low{color:var(--warn)}.avail.full{color:var(--bad)}
+.empty{color:var(--muted);padding:20px;border:1px dashed var(--line);border-radius:12px}
+form{display:grid;gap:14px}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:grid;gap:6px;font-weight:600;font-size:.9rem;min-width:0}
+input,select,textarea{font:400 1rem var(--font-b);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+input:hover,select:hover,textarea:hover{border-color:var(--muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}
+textarea{min-height:90px;resize:vertical}
+.note{font-size:.85rem;color:var(--muted)}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600;font-size:.88rem}
+footer{background:var(--green);color:var(--green-ink);padding-block:36px;font-size:.92rem}
+.foot{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
+/* modal */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:50;display:grid;place-items:center;padding:16px;overflow:auto}
+.scrim[hidden]{display:none}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;display:grid;gap:16px}
+.modal h3{font-size:1.4rem}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.steps{display:flex;gap:6px}
+.steps i{height:4px;flex:1;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--green)}
+.ops{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:0;padding:0;margin:0}
+.ops legend{font-weight:600;font-size:.9rem;margin-bottom:8px;padding:0}
+.op{position:relative;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font-weight:600;background:var(--surface)}
+.op input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%}
+.op .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.op:has(input:checked){border-color:var(--green);background:var(--surface2);box-shadow:0 0 0 2px var(--green)}
+.op:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.op.off{opacity:.5;cursor:not-allowed}
+.op small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.pay{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
+.pay .amt{font:800 2rem var(--font-d);color:var(--green);font-variant-numeric:tabular-nums}
+.num{font:700 1.3rem var(--font-d);letter-spacing:.04em;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.code{font:800 1.6rem var(--font-d);letter-spacing:.08em;background:var(--surface2);border:1px dashed var(--green);border-radius:10px;padding:10px 16px;text-align:center}
+.sum{display:flex;justify-content:space-between;gap:12px;font-weight:600;border-top:1px solid var(--line);padding-top:12px}
+/* toast */
+#toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:center;z-index:60;pointer-events:none;padding-inline:16px}
+.toast{background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.92rem;box-shadow:var(--shadow);max-width:480px}
+/* admin */
+#admin{display:none}
+body.is-admin #public{display:none}
+body.is-admin #admin{display:block}
+.adm-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:24px 8px}
+.adm-head h1{font-size:1.8rem}
+.mode{font-size:.8rem;padding:3px 10px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-weight:600}
+.mode.live{border-color:var(--ok);color:var(--ok)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-block:12px 24px;overflow-x:auto}
+.tabs button{font:600 .92rem var(--font-b);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-color:var(--green)}
+.tabs .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--gold);color:#241a00;font-size:.75rem;margin-left:6px;text-align:center}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:24px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile b{display:block;font:800 2rem var(--font-d);font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:.88rem}
+.split{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px;min-width:0}
+.item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.item b{overflow-wrap:anywhere}
+.pill{font:600 .75rem var(--font-b);padding:2px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill.en-attente{color:var(--warn)}.pill.validee,.pill.confirmee{color:var(--ok)}.pill.refusee{color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.filters label{min-width:180px;flex:1}
+.gate{max-width:520px;margin:48px auto}
+.bar-cap{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar-cap i{display:block;height:100%;background:var(--green)}
+@media(prefers-reduced-motion:no-preference){.card,.btn,.op{transition:transform .15s,box-shadow .15s,border-color .15s,filter .15s}.card:hover{transform:translateY(-2px)}.toast{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="flag"></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#" id="home-link"><span class="logo" aria-hidden="true"><i></i></span>CNJ-Mali</a>
+    <nav class="links" aria-label="Navigation principale" id="pubnav">
+      <a href="#mission">Missions</a>
+      <a href="#instances">Instances</a>
+      <a href="#organes">Organes</a>
+      <a href="#textes">Textes</a>
+      <a href="#evenements">Événements</a>
+      <a href="#actualites">Actualités</a>
+      <a href="#adhesion">Adhésion</a>
+      <a href="#admin" class="adm">Administration</a>
+    </nav>
+    <button class="iconbtn" id="theme" type="button" aria-label="Changer le thème"><svg viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 1110.5 3a7 7 0 0010.5 10.5z"/></svg></button>
+    <button class="iconbtn" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="pubnav"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="public">
+  <div class="hero" id="contenu">
+    <div class="wrap">
+      <div class="eyebrow">Conseil National de la Jeunesse du Mali</div>
+      <h1>La voix des <em>jeunes maliens</em>, réunie en un seul conseil.</h1>
+      <p class="lead">Le CNJ-Mali est la faitière des associations, organisations, mouvements et fédérations de jeunesse du pays. Il représente, fédère et défend les intérêts des jeunes de 18 à 35 ans, et sert d'interface avec les pouvoirs publics et les partenaires.</p>
+      <div class="cta"><a class="btn" href="#evenements">Voir les événements</a><a class="btn ghost" href="#adhesion">Demander l'adhésion</a></div>
+      <div class="facts">
+        <div class="fact"><b>18–35</b><span>ans, âge vérifié sur NINA, carte biométrique ou fiche individuelle</span></div>
+        <div class="fact"><b>33</b><span>membres au Bureau exécutif national</span></div>
+        <div class="fact"><b>Déc. 2023</b><span>États généraux de la Jeunesse, origine de la relecture des textes</span></div>
+        <div class="fact"><b>2024</b><span>Nouveaux organes installés de juillet à décembre</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="mission"><div class="wrap">
+    <div class="eyebrow">Ce que fait le CNJ</div><h2>Cinq missions au service de la jeunesse</h2>
+    <p class="lead">Le Conseil est une plateforme de dialogue et de collaboration qui accompagne l'émancipation des jeunes et leur participation au développement sociopolitique, économique et culturel du Mali.</p>
+    <div class="grid">
+      <div class="card mission"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12M9 20v-6h6v6"/></svg><div><h3>Politique nationale de la Jeunesse</h3><p>Contribuer à sa mise en œuvre, dans ses organes de pilotage comme sur le terrain.</p></div></div>
+      <div class="card mission"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg><div><h3>Renforcer les membres</h3><p>Développer les capacités des associations, organisations, mouvements et fédérations.</p></div></div>
+      <div class="card mission"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg><div><h3>Insertion socioprofessionnelle</h3><p>Favoriser l'emploi des jeunes et leur participation au développement du pays.</p></div></div>
+      <div class="card mission"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg><div><h3>Paix et cohésion sociale</h3><p>Promouvoir la paix, la sécurité, la cohésion sociale et la santé de la reproduction des jeunes.</p></div></div>
+      <div class="card mission"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg><div><h3>Émettre des avis</h3><p>Se prononcer sur toute question relative à la jeunesse et à l'avenir de la Nation.</p></div></div>
+    </div>
+  </div></section>
+
+  <section id="instances" class="alt"><div class="wrap">
+    <div class="eyebrow">Gouvernance</div><h2>Les quatre instances</h2>
+    <p class="lead">Chaque instance a son moment dans le mandat, de la Rentrée des élus à l'Assemblée générale décennale.</p>
+    <div class="inst">
+      <div class="card"><div class="when">Début de mandat</div><h3>Rentrée des élus</h3><p>Réunit les présidents élus des communes, des régions et du district, ainsi que les membres du Bureau exécutif national. Le Président du BEN y présente les priorités de son mandat.</p></div>
+      <div class="card"><div class="when">Chaque année</div><h3>Conseil de Cadrage et d'Orientation</h3><p>Évalue le programme du Bureau exécutif et propose des pistes de solutions ou de nouvelles réorientations. Il confirme ou infirme aussi les sanctions.</p></div>
+      <div class="card"><div class="when">Fin de mandat</div><h3>Assemblée générale</h3><p>Plus haute instance, présidée par le Ministre de la Jeunesse. Elle examine le rapport moral et financier du bureau sortant et élit le nouveau bureau.</p></div>
+      <div class="card"><div class="when">Tous les 10 ans, en mars</div><h3>Assemblée générale décennale</h3><p>Se tient au mois de mars de la dixième année.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Qui siège à l'Assemblée générale ?</h3><p>Les membres de la dernière instance dirigeante du CNJ, deux délégués par région et pour le district de Bamako, deux délégués par zone de la diaspora, et un délégué par fédération spécialisée reconnue par le CNJ-Mali.</p></div>
+  </div></section>
+
+  <section id="organes"><div class="wrap">
+    <div class="eyebrow">Organisation</div><h2>Trois niveaux de bureaux</h2>
+    <p class="lead">Tous les membres des bureaux sont élus poste par poste, et chaque bureau est validé par le ministre chargé de la Jeunesse.</p>
+    <div class="org">
+      <div class="node l1"><div><b>Bureau exécutif national</b><small>BEN</small></div><div class="n">33</div></div><div class="link"></div>
+      <div class="node"><div><b>Bureaux régionaux, du district et de la diaspora</b><small>Régions, district de Bamako, zones de la diaspora</small></div><div class="n">21</div></div><div class="link"></div>
+      <div class="node"><div><b>Bureaux communaux</b><small>Dans chaque commune</small></div><div class="n">13</div></div>
+    </div>
+    <p class="note" style="text-align:center;margin-top:12px">Nombre de membres par bureau</p>
+  </div></section>
+
+  <section id="textes" class="alt"><div class="wrap">
+    <div class="eyebrow">Statuts et règlement intérieur</div><h2>Ce qui change avec les nouveaux textes</h2>
+    <div class="cols" style="margin-top:20px">
+      <div>
+        <h3>Principales innovations</h3>
+        <ul class="tick">
+          <li>Tranche d'âge de 18 à 35 ans, vérifiée avec la carte NINA, la carte biométrique ou la fiche individuelle.</li>
+          <li>Une Commission administrative met en place les organes.</li>
+          <li>Élection de tous les membres des bureaux, poste par poste.</li>
+          <li>Un Commissaire aux comptes est désigné par le ministre chargé de la Jeunesse, le Gouverneur, l'Ambassadeur ou le Préfet, selon le cas.</li>
+          <li>Validation des bureaux par le ministre chargé de la Jeunesse.</li>
+          <li>Formation civique et militaire des membres élus.</li>
+        </ul>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="card"><h3>Sanctions</h3><p>La violation des Statuts et des décisions de l'AG est sanctionnée.</p>
+          <p style="margin-top:10px"><span class="tag">1er degré</span> Avertissement et suspension, par le BEN, les bureaux régionaux, communaux et de la diaspora.</p>
+          <p style="margin-top:8px"><span class="tag">2e degré</span> Radiation, par l'Assemblée générale.</p>
+          <p style="margin-top:8px">Le Conseil de Cadrage et d'Orientation confirme ou infirme ces sanctions.</p></div>
+        <div class="card"><h3>Démission et dissolution</h3>
+          <ul class="tick" style="margin-top:10px">
+            <li>La démission se fait par écrit adressé au Président du BEN ou du bureau concerné.</li>
+            <li>Si le BEN est réduit au tiers, une AG extraordinaire est convoquée pour le remembrer.</li>
+            <li>La dissolution exige une AG extraordinaire convoquée à cet effet, une majorité d'au moins les ¾ des membres, et l'acte du ministre de la Jeunesse.</li>
+          </ul></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="evenements"><div class="wrap">
+    <div class="eyebrow">Agenda</div><h2>Événements du CNJ-Mali</h2>
+    <p class="lead">Réservez votre place et réglez par Orange Money, Moov Money, Wave ou Sama Money. Votre réservation est confirmée quand l'équipe du CNJ a vérifié le paiement.</p>
+    <div id="ev-note" class="note" style="margin-top:8px"></div>
+    <div class="events" id="pub-events"></div>
+    <div id="mine-wrap" hidden style="margin-top:36px">
+      <h3 style="margin-bottom:12px">Mes réservations sur cet appareil</h3>
+      <div class="list" id="mine"></div>
+    </div>
+  </div></section>
+
+  <section id="actualites" class="alt"><div class="wrap">
+    <div class="eyebrow">Vie du Conseil</div><h2>Actualités</h2>
+    <div id="feed-note" class="note"></div>
+    <div class="events" id="pub-news"></div>
+  </div></section>
+
+  <section id="adhesion"><div class="wrap">
+    <div class="eyebrow">Rejoindre le CNJ-Mali</div><h2>Demande d'adhésion</h2>
+    <p class="lead">Pour les associations, organisations, mouvements et fédérations de jeunesse. Les âges des membres sont vérifiés sur pièce (NINA, carte biométrique ou fiche individuelle).</p>
+    <div class="card" style="margin-top:24px;max-width:760px">
+      <form id="adh-form" novalidate>
+        <div class="row">
+          <label for="a-nom">Nom de l'organisation<input id="a-nom" required autocomplete="organization"></label>
+          <label for="a-type">Type<select id="a-type"><option>Association</option><option>Organisation</option><option>Mouvement</option><option>Fédération</option></select></label>
+        </div>
+        <div class="row">
+          <label for="a-zone">Région, district ou zone de la diaspora<input id="a-zone" required placeholder="Ex. Kayes, Bamako, France"></label>
+          <label for="a-resp">Responsable<input id="a-resp" required autocomplete="name"></label>
+        </div>
+        <div class="row">
+          <label for="a-contact">Téléphone ou courriel<input id="a-contact" required></label>
+          <label for="a-eff">Nombre de membres<input id="a-eff" type="number" min="1" inputmode="numeric" required></label>
+        </div>
+        <label for="a-obj">Activités et objectifs<textarea id="a-obj"></textarea></label>
+        <div><button class="btn" type="submit">Envoyer la demande</button> <span id="adh-msg" role="status" class="ok"></span></div>
+        <p class="note" id="adh-note"></p>
+      </form>
+    </div>
+  </div></section>
+</main>
+
+<main id="admin">
+  <div class="wrap">
+    <div class="adm-head"><h1>Espace administration</h1><span class="mode" id="mode"></span><a class="btn ghost sm" href="#" style="margin-left:auto" id="back">Retour au site</a></div>
+<div id="gate" class="gate card" hidden><h3>Accès réservé</h3><p style="margin-top:8px">Connectez-vous avec le compte administrateur du CNJ.</p><form id="li-form" style="margin-top:14px"><label for="li-email">Adresse e-mail<input id="li-email" type="email" required autocomplete="username"></label><label for="li-pass">Mot de passe<input id="li-pass" type="password" required autocomplete="current-password"></label><div><button class="btn" type="submit">Se connecter</button></div><p id="li-err" class="err" role="alert"></p></form></div>
+    <div id="adm-body">
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-tab="dash" aria-selected="true">Tableau de bord</button>
+        <button role="tab" data-tab="events" aria-selected="false">Événements</button>
+        <button role="tab" data-tab="res" aria-selected="false">Réservations<span class="badge" id="b-res" hidden></span></button>
+        <button role="tab" data-tab="pay" aria-selected="false">Paiement</button>
+        <button role="tab" data-tab="news" aria-selected="false">Actualités</button>
+        <button role="tab" data-tab="reqs" aria-selected="false">Adhésions<span class="badge" id="b-reqs" hidden></span></button>
+      </div>
+
+      <div data-pane="dash">
+        <div class="tiles" id="tiles"></div>
+        <h3 style="margin-bottom:12px">Calendrier statutaire</h3>
+        <div class="grid" style="margin-top:0">
+          <div class="card"><b>Rentrée des élus</b><p>Début de mandat. À organiser après l'installation des bureaux.</p></div>
+          <div class="card"><b>Conseil de Cadrage et d'Orientation</b><p>Chaque année. Évalue le programme du BEN et valide ou infirme les sanctions.</p></div>
+          <div class="card"><b>Assemblée générale</b><p>Fin de mandat, sous la présidence du Ministre de la Jeunesse.</p></div>
+          <div class="card"><b>AG décennale</b><p>Mars de la dixième année.</p></div>
+        </div>
+      </div>
+
+      <div data-pane="events" hidden><div class="split">
+        <form id="ev-form" class="card" novalidate>
+          <h3 id="ev-title">Organiser un événement</h3>
+          <input type="hidden" id="e-id">
+          <label for="e-t">Intitulé<input id="e-t" required></label>
+          <div class="row">
+            <label for="e-d">Date<input id="e-d" type="date" required></label>
+            <label for="e-h">Heure<input id="e-h" type="time"></label>
+          </div>
+          <label for="e-l">Lieu<input id="e-l" required></label>
+          <label for="e-x">Description<textarea id="e-x"></textarea></label>
+          <div class="row">
+            <label for="e-p">Prix par place (FCFA, 0 = gratuit)<input id="e-p" type="number" min="0" step="500" value="0" inputmode="numeric"></label>
+            <label for="e-c">Nombre de places<input id="e-c" type="number" min="1" value="100" inputmode="numeric"></label>
+          </div>
+          <label for="e-s">Réservations<select id="e-s"><option value="ouvert">Ouvertes</option><option value="ferme">Fermées</option><option value="annule">Événement annulé</option></select></label>
+          <div class="acts"><button class="btn" type="submit" id="ev-save">Publier l'événement</button><button class="btn ghost" type="button" id="ev-cancel" hidden>Annuler la modification</button></div>
+        </form>
+        <div class="list" id="adm-events"></div>
+      </div></div>
+
+      <div data-pane="res" hidden>
+        <div class="filters">
+          <label for="f-ev">Événement<select id="f-ev"></select></label>
+          <label for="f-st">Statut<select id="f-st"><option value="">Tous</option><option value="en-attente">À vérifier</option><option value="confirmee">Confirmées</option><option value="refusee">Refusées</option></select></label>
+        </div>
+        <div class="list" id="adm-res"></div>
+      </div>
+
+      <div data-pane="pay" hidden><div class="split">
+        <form id="pay-form" class="card" novalidate>
+          <h3>Numéros de réception</h3>
+          <p class="note">Les participants verront ces numéros pour envoyer leur paiement. Renseignez uniquement les services que vous acceptez.</p>
+          <label for="p-holder">Nom du bénéficiaire<input id="p-holder" placeholder="Nom affiché au participant"></label>
+          <label for="p-orange">Orange Money<input id="p-orange" inputmode="tel" placeholder="Numéro marchand ou personnel"></label>
+          <label for="p-moov">Moov Money<input id="p-moov" inputmode="tel"></label>
+          <label for="p-wave">Wave<input id="p-wave" inputmode="tel"></label>
+          <label for="p-sama">Sama Money<input id="p-sama" inputmode="tel"></label>
+          <label for="p-note">Consigne complémentaire<textarea id="p-note" placeholder="Ex. Indiquez le code de réservation en motif du transfert."></textarea></label>
+          <div><button class="btn" type="submit">Enregistrer</button> <span class="ok" id="pay-msg" role="status"></span></div>
+        </form>
+        <div class="card"><h3>Comment fonctionne le paiement</h3>
+          <ul class="tick">
+            <li>Le participant réserve, envoie le montant depuis son application mobile money, puis saisit la référence de la transaction.</li>
+            <li>Sa réservation reste « à vérifier » tant que vous n'avez pas contrôlé le paiement dans votre application.</li>
+            <li>Vous la confirmez dans l'onglet Réservations. Les places confirmées sont alors décomptées sur le site.</li>
+            <li>Le site ne débite aucun compte et ne reçoit aucun argent. Un débit automatique demande un contrat avec un agrégateur de paiement agréé.</li>
+          </ul></div>
+      </div></div>
+
+      <div data-pane="news" hidden><div class="split">
+        <form id="news-form" class="card" novalidate>
+          <h3>Publier une actualité</h3>
+          <label for="n-t">Titre<input id="n-t" required></label>
+          <label for="n-c">Rubrique<select id="n-c"><option>Communiqué</option><option>Formation</option><option>Paix et cohésion</option><option>Insertion</option><option>Institutionnel</option></select></label>
+          <label for="n-x">Texte<textarea id="n-x" required></textarea></label>
+          <button class="btn" type="submit">Publier</button>
+        </form>
+        <div class="list" id="adm-news"></div>
+      </div></div>
+
+      <div data-pane="reqs" hidden><div class="list" id="adm-reqs"></div></div>
+    </div>
+  </div>
+</main>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" id="modal"></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<footer><div class="wrap foot">
+  <div><b>Conseil National de la Jeunesse du Mali</b><br>Faitière des associations, organisations, mouvements et fédérations de jeunesse.</div>
+  <div>Textes relus suite aux États généraux de la Jeunesse, décembre 2023.<br><button type="button" class="linkbtn" data-privacy>Confidentialité et données personnelles</button></div>
+</div></footer>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
